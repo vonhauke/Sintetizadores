@@ -540,7 +540,7 @@ if (typeof AudioWorkletProcessor !== 'undefined' && typeof registerProcessor ===
 (() => {
 'use strict';
 /* Convenção de armazenamento: sint-<id>-v<n>:<coisa>. Aqui: ":estado" (última configuração) e ":patches" (as 128 memórias). */
-const ID = '106', CHAVE = `sint-${ID}-v2`;
+const ID = '106', CHAVE = `sint-${ID}-original-v2`;
 const $ = id => document.getElementById(id);
 const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
 const limita = (v, a, b) => Math.max(a, Math.min(b, v));
