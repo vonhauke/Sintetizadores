@@ -42,6 +42,12 @@
     "path": "106/index.html"
   },
   {
+    "id": "106-original",
+    "name": "Juno-106 (paleta original)",
+    "description": "Juno-106 com as cores originais do painel",
+    "path": "106-original/index.html"
+  },
+  {
     "id": "minimoog",
     "name": "Minimoog",
     "description": "Sintetizador monofônico clássico, três osciladores e filtro de 24 dB",
