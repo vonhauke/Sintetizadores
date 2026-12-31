@@ -1,58 +1,39 @@
 // Gera a página do plugin a partir de 106-original/index.html, sem alterar a original.
-// Cada troca precisa achar o trecho exatamente uma vez; se a página mudar, o build para aqui.
 // Uso: node gera-painel.mjs <pasta de saída>
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-export const LARGURA = 1650, ALTURA = 732;
-const aqui = dirname(fileURLToPath(import.meta.url)), raiz = join(aqui, '..', '..');
+import { abre, escreve } from '../comum/painel.mjs';
+const LARGURA = 1650, ALTURA = 732;                        // os mesmos de plugin/Processador.cpp
 
-export function gera() {
-  let h = readFileSync(join(raiz, '106-original/index.html'), 'utf8').replace(/\r\n/g, '\n');
-  const troca = (de, para) => { const n = h.split(de).length - 1; if (n !== 1) throw new Error(`gera-painel: esperava 1 ocorrência, achei ${n}: ${de.slice(0, 90)}`); h = h.replace(de, () => para); };
-  const bloco = (ini, fim, para) => { const a = h.indexOf(ini), b = h.indexOf(fim, a); if (a < 0 || b < 0 || h.indexOf(ini, a + 1) >= 0) throw new Error('gera-painel: bloco não encontrado: ' + ini.slice(0, 90)); h = h.slice(0, a) + para + h.slice(b); };
-
-  troca('<title>Clone do Juno-106</title>', '<title>Monza 106</title>');
-  troca('../fonts/fonts.css', 'fonts.css');
-  troca('<script src="../voltar.js"></script>', '');
-  troca('</head>', `<style>
-html,body{overflow:hidden;height:100%}
-body{width:${LARGURA}px;height:${ALTURA}px;transform-origin:0 0;user-select:none;-webkit-user-select:none}
-.wrap{max-width:none;padding:10px}
-.audio-bar,#midi,footer,.acessorios>p{display:none!important}
-.acessorios{margin-top:12px;padding:10px 14px}
-</style>
-<script src="ponte.js"></script>
-</head>`);
-  // armazenamento e áudio passam para o plugin
-  troca("const $ = id => document.getElementById(id);", "const $ = id => document.getElementById(id);\nconst localStorage = PONTE.armazem;");
-  troca('canal: st.canal })); } catch (e) {} }, 300);', 'canal: st.canal })); } catch (e) {} }, 0);');
-  bloco('function manda(m) {', "const barra = $('audio-bar');", 'const manda = m => PONTE.manda(m);\n');
-  bloco('function pintaBarra() {', '/* ---------- controles ---------- */', 'function ligaAudio() {}\n\n');
-  // controles viram parâmetros, com o valor que aparece na tela
-  troca("st.p[k] = v; manda({ t: 'p', k, v });", 'st.p[k] = v; PONTE.param(k, v);');
-  troca("st.perf[k] = v; if (PERF_MOTOR[k]) manda({ t: 'p', k, v: PERF_MOTOR[k](v) });", 'st.perf[k] = v; PONTE.param(k, v);');
-  troca("manda({ t: 'ps', p: paraMotor() }); pinta(); pintaSeq(); salva();", "PONTE.params({ ...st.p, ...st.perf, hold: 0 }); pinta(); salva();");
-  // o Hold vive no plugin
-  bloco("$('hold').addEventListener('click', () => {", "const TECL = $('tecl')", "const poeHold = v => { st.hold = !!v; $('hold').setAttribute('aria-pressed', st.hold); PONTE.param('hold', +st.hold); };\n$('hold').addEventListener('click', () => poeHold(!st.hold));\n\n");
-  troca('  if (st.hold) { if (presasHold.has(n)) return; presasHold.add(n); }\n', '');
-  troca('  if (st.hold) return;\n', '');
-  // sem sequenciador: no Live as notas vêm dos clipes
-  bloco('    <p>Sequenciador de 16 passos', '      <button type="button" class="bp" id="hold"', '    <div class="barra">\n');
-  bloco('    </div>\n    <div class="passos-rol">', '      <button type="button" class="bp" id="midi">', '');
-  bloco('/* ---------- acessórios: sequenciador de 16 passos', '/* botões com confirmação em dois toques', '');
-  troca("  if (!midi && selPasso >= 0) { st.seq.passos[selPasso] = { n: nota, m: 'n' }; selPasso = (selPasso + 1) % 16; pintaSeq(); salva(); }\n", '');
-  troca(' if (seqTocando) seqPara();', '');
-  troca(' selPasso = -1;', '');
-  troca("seq: { bpm: 120, tonica: 0, escala: 'menor', passos: SEQ0() }, ", '');
-  bloco('    if (s.seq && Array.isArray(s.seq.passos)', '    st.oitava', '');
-  troca(' seq: st.seq,', '');
-  troca('Confirmar: zerar painel e sequência', 'Confirmar: zerar painel');
-  troca('Painel e sequência voltaram ao padrão.', 'O painel voltou ao padrão.');
-  // teclado do computador: desligado, para não disputar com os atalhos do Live
-  bloco("document.addEventListener('keydown', e => {\n  if (digitando(e)", 'const fisicasPc', '');
-  // arquivos pela janela do sistema
-  bloco('function fitaAcao(r) {', "/* bloco à esquerda do teclado", `function fitaAcao(r) {
+const { troca, bloco, moldura, fecha } = abre('106-original/index.html');
+moldura('Clone do Juno-106', 'Monza 106', LARGURA, ALTURA, '');
+// armazenamento e áudio passam para o plugin
+troca("const $ = id => document.getElementById(id);", "const $ = id => document.getElementById(id);\nconst localStorage = PONTE.armazem;");
+troca('canal: st.canal })); } catch (e) {} }, 300);', 'canal: st.canal })); } catch (e) {} }, 0);');
+bloco('function manda(m) {', "const barra = $('audio-bar');", 'const manda = m => PONTE.manda(m);\n');
+bloco('function pintaBarra() {', '/* ---------- controles ---------- */', 'function ligaAudio() {}\n\n');
+// controles viram parâmetros, com o valor que aparece na tela
+troca("st.p[k] = v; manda({ t: 'p', k, v });", 'st.p[k] = v; PONTE.param(k, v);');
+troca("st.perf[k] = v; if (PERF_MOTOR[k]) manda({ t: 'p', k, v: PERF_MOTOR[k](v) });", 'st.perf[k] = v; PONTE.param(k, v);');
+troca("manda({ t: 'ps', p: paraMotor() }); pinta(); pintaSeq(); salva();", "PONTE.params({ ...st.p, ...st.perf, hold: 0 }); pinta(); salva();");
+// o Hold vive no plugin
+bloco("$('hold').addEventListener('click', () => {", "const TECL = $('tecl')", "const poeHold = v => { st.hold = !!v; $('hold').setAttribute('aria-pressed', st.hold); PONTE.param('hold', +st.hold); };\n$('hold').addEventListener('click', () => poeHold(!st.hold));\n\n");
+troca('  if (st.hold) { if (presasHold.has(n)) return; presasHold.add(n); }\n', '');
+troca('  if (st.hold) return;\n', '');
+// sem sequenciador: no Live as notas vêm dos clipes
+bloco('    <p>Sequenciador de 16 passos', '      <button type="button" class="bp" id="hold"', '    <div class="barra">\n');
+bloco('    </div>\n    <div class="passos-rol">', '      <button type="button" class="bp" id="midi">', '');
+bloco('/* ---------- acessórios: sequenciador de 16 passos', '/* botões com confirmação em dois toques', '');
+troca("  if (!midi && selPasso >= 0) { st.seq.passos[selPasso] = { n: nota, m: 'n' }; selPasso = (selPasso + 1) % 16; pintaSeq(); salva(); }\n", '');
+troca(' if (seqTocando) seqPara();', '');
+troca(' selPasso = -1;', '');
+troca("seq: { bpm: 120, tonica: 0, escala: 'menor', passos: SEQ0() }, ", '');
+bloco('    if (s.seq && Array.isArray(s.seq.passos)', '    st.oitava', '');
+troca(' seq: st.seq,', '');
+troca('Confirmar: zerar painel e sequência', 'Confirmar: zerar painel');
+troca('Painel e sequência voltaram ao padrão.', 'O painel voltou ao padrão.');
+// teclado do computador: desligado, para não disputar com os atalhos do Live
+bloco("document.addEventListener('keydown', e => {\n  if (digitando(e)", 'const fisicasPc', '');
+// arquivos pela janela do sistema
+bloco('function fitaAcao(r) {', "/* bloco à esquerda do teclado", `function fitaAcao(r) {
   if (r === 'SAVE') { PONTE.emite({ t: 'salvaArquivo', nome: 'monza-106-memorias.json', d: JSON.stringify({ formato: 'sint-106-patches', versao: 1, patches }, null, 1) }); return; }
   fitaModo = r; PONTE.emite({ t: 'abreArquivo' });
 }
@@ -66,8 +47,8 @@ function leFita(txt) {
 }
 
 `);
-  // o que o plugin manda para a página
-  troca("$('hold').setAttribute('aria-pressed', 'false');\npinta(); pintaSeq();\n", `$('hold').setAttribute('aria-pressed', 'false');
+// o que o plugin manda para a página
+troca("$('hold').setAttribute('aria-pressed', 'false');\npinta(); pintaSeq();\n", `$('hold').setAttribute('aria-pressed', 'false');
 pinta();
 PONTE.escala(${LARGURA}, ${ALTURA});
 function recebeParams(o) {
@@ -99,17 +80,4 @@ PONTE.liga(m => {
   else if (m.t === 'arquivo') setTimeout(() => leFita(m.d), 0);   // fora da recepção, porque muda os parâmetros
 });
 `);
-  if (/seq-|pintaSeq|selPasso|seqTocando|st\.seq/.test(h)) throw new Error('gera-painel: sobrou código do sequenciador');
-  // só ASCII, para os acentos não dependerem da codificação que cada navegador embutido assume
-  return h.split(/(<script[\s\S]*?<\/script>)/).map((x, i) => i % 2
-    ? x.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
-    : x.replace(/[^\x00-\x7f]/gu, c => `&#${c.codePointAt(0)};`)).join('');
-}
-
-export function escreve(saida) {
-  mkdirSync(saida, { recursive: true });
-  writeFileSync(join(saida, 'index.html'), gera());
-  copyFileSync(join(aqui, '..', 'comum', 'ponte.js'), join(saida, 'ponte.js'));
-  for (const f of readdirSync(join(raiz, 'fonts'))) if (/\.(css|woff2)$/.test(f)) copyFileSync(join(raiz, 'fonts', f), join(saida, f));
-}
-if (process.argv[1] === fileURLToPath(import.meta.url)) escreve(process.argv[2]);
+escreve(fecha(), process.argv[2]);

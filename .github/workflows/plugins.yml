@@ -1,7 +1,7 @@
 name: plugins
 on:
   push:
-    paths: ['plugins/**', '106/**', '106-original/**', 'fonts/**', 'tests/medicao/106/**', '.github/workflows/plugins.yml']
+    paths: ['plugins/**', '106/**', '106-original/**', 'ms20/**', 'fonts/**', 'tests/medicao/106/**', 'tests/medicao/ms20/**', '.github/workflows/plugins.yml']
   workflow_dispatch:
 
 permissions:
@@ -35,7 +35,7 @@ jobs:
           cmake -S plugins -B b -DCMAKE_BUILD_TYPE=Release "${extra[@]}"
       - name: Compila
         run: cmake --build b --config Release --parallel
-      - name: Testes (som igual ao da página, execução, estado)
+      - name: Testes (som igual ao da página, teclas, estado)
         run: ctest --test-dir b -C Release --output-on-failure --no-tests=error
       - name: Junta e assina
         run: |

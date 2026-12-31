@@ -2,16 +2,17 @@
 #include <cmath>
 #include <cstdio>
 #include <vector>
-#include "../motor/Execucao.h"
+#include "../motor/Motor.h"
+#include "../../comum/Teclas.h"
 using namespace m106;
 
 static int falhas = 0;
 #define OK(c) do { if (!(c)) { falhas++; std::printf("FALHOU linha %d: %s\n", __LINE__, #c); } } while (0)
 
 struct Mesa {
-  Motor m; Execucao e{m}; double fs = 48000;
+  Motor m; comum::Teclas<Motor> e{m}; double fs = 48000;
   Mesa() {
-    m.p.envS = 100; m.p.envR = 0; m.p.vcaGate = 0; e.prepara(fs);
+    m.p.envS = 100; m.p.envR = 0; m.p.vcaGate = 0; m.prepara(fs);
   }
   double nivel = 0;                                        // RMS do último décimo de segundo
   void anda(double seg) {

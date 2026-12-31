@@ -4,35 +4,36 @@ Versões VST3 dos sintetizadores deste repositório. O som é refeito em C++ e c
 
 | Plugin | Origem | Estado |
 |---|---|---|
-| Monza 106 | `106-original/` | piloto, à espera do teste no Ableton Live |
+| Monza 106 | `106-original/` | abre no Live (Mac); falta o roteiro de teste abaixo |
+| Monza 20 | `ms20/` | à espera do teste no Live |
 
 ## Instalar no Mac (Apple Silicon)
 
 1. No GitHub, abra **Actions → plugins**, entre na execução mais recente e baixe `monza-sintetizadores-macos-arm64`. É preciso estar conectado ao GitHub.
-2. Abra os arquivos zip em Downloads até aparecer `Monza 106.vst3`. Deixe esse arquivo direto na pasta Downloads.
-3. Feche o Live e rode no Terminal:
+2. Abra os arquivos zip em Downloads até aparecerem os arquivos `.vst3`.
+3. Feche o Live. No Finder, aperte **Cmd+Shift+G**, cole `/Library/Audio/Plug-Ins/VST3` e arraste para lá os plugins, escolhendo **Substituir** se já existirem.
+4. Rode no Terminal, uma linha de cada vez:
 
    ```
-   sudo rm -rf "/Library/Audio/Plug-Ins/VST3/Monza 106.vst3"
-   sudo cp -R ~/Downloads/"Monza 106.vst3" /Library/Audio/Plug-Ins/VST3/
-   sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Monza 106.vst3"
-   sudo codesign --force --deep -s - "/Library/Audio/Plug-Ins/VST3/Monza 106.vst3"
+   for p in "106" "20"; do sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
+   for p in "106" "20"; do sudo codesign --force --deep -s - "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
    ```
 
-   O plugin não tem assinatura da Apple. Sem as duas últimas linhas o macOS o bloqueia.
-4. Abra o Live. O plugin aparece em **Plug-Ins → VST3 → Monza**. Se não aparecer, use **Settings → Plug-Ins → Rescan**.
+   Os plugins não têm assinatura da Apple. Sem essas linhas o macOS os bloqueia, a cada versão baixada.
+5. Abra o Live. Os plugins aparecem em **Plug-Ins → VST3 → Monza**. Se não aparecerem, em **Settings → Plug-Ins** segure **Option** e clique em **Rescan**: sem Option, o Live não tenta de novo um plugin que já falhou.
 
 ## Instalar no Windows
 
-Baixe `monza-sintetizadores-windows`, descompacte e copie a pasta `Monza 106.vst3` para `C:\Program Files\Common Files\VST3`. O painel usa o Microsoft Edge WebView2, que já vem no Windows 11 e na maioria dos Windows 10.
+Baixe `monza-sintetizadores-windows`, descompacte e copie as pastas `.vst3` para `C:\Program Files\Common Files\VST3`. O painel usa o Microsoft Edge WebView2, que já vem no Windows 11 e na maioria dos Windows 10.
 
 ## O que muda em relação à página
 
-- Todos os controles do painel são automatizáveis, e o Live salva tudo no projeto: controles, as 128 memórias e o tamanho da janela.
+- Todos os controles do painel são automatizáveis, e o Live salva tudo no projeto: controles, memórias do 106, cabos do 20 e o tamanho da janela.
 - Não há sequenciador, por decisão do usuário: no Live as notas vêm dos clipes. O mesmo vale para os próximos sintetizadores; nas baterias, perguntar antes.
 - O teclado do computador não toca notas, para não disputar com os atalhos do Live.
-- KEY TRANSPOSE vale só para o teclado da tela.
-- O pânico corta a nota. Na página, com o VCA em ENV, ela continua soando.
+- Monza 106: KEY TRANSPOSE vale só para o teclado da tela.
+- Monza 106: o pânico corta a nota. Na página, com o VCA em ENV, ela continua soando.
+- Monza 20: o processador de sinal externo só recebe sinais do próprio painel de cabos, como na página. O pitch bend move a roda, que só age com cabo no jack RODA.
 
 ## Teste no Live: Monza 106
 
@@ -47,8 +48,22 @@ Trilha MIDI nova, só com o plugin. Clique em **Zerar** duas vezes antes de cada
 
 O item 5 é o de maior risco, porque o painel é uma página web dentro do Live.
 
+## Teste no Live: Monza 20
+
+Trilha MIDI nova, só com o plugin. Clique em **Zerar** duas vezes antes de cada item.
+
+1. **Afinação.** Ponha VCO 2 LEVEL 0, PEAK do passa-baixas 0, CUTOFF do passa-baixas 10, EG2/EXT do passa-baixas 0 e SUSTAIN LEVEL 10; o resto fica como o Zerar deixou. Com o Tuner do Live depois do plugin, toque a nota MIDI 57 (A2 no Live). Espere A2, 220 Hz.
+2. **Filtro.** Com o painel inicial, segure uma nota grave e suba PEAK e CUTOFF do passa-baixas. Compare com a página.
+3. **Cabos.** Ligue OUT do SAMPLE HOLD em TOTAL, WHITE em IN do SAMPLE HOLD e o segundo OUT do MODULATION GENERATOR em CLOCK. Ponha MG/T.EXT do passa-baixas em 5. O brilho deve saltar ao acaso, no ritmo de FREQUENCY.
+4. **Projeto.** Salve com os cabos ligados, feche e abra o Live. Cabos e controles devem voltar.
+5. **Automação.** Grave o movimento do CUTOFF do passa-baixas e toque de volta. O knob deve girar sozinho.
+
+## Como acrescentar um plugin
+
+Cada pasta traz `motor/`, `plugin/Processador.*`, `testes/` e `gera-painel.mjs`. O resto está em `comum/`: `monza.cmake` (build), `plugin/Base.*` (parâmetros, projeto, MIDI), `plugin/Janela.*`, `Teclas.h` (Hold), `painel.mjs` e `ponte.js`.
+
 ## Compilar
 
-C++17, CMake, Node e JUCE 8.0.4 (baixado sozinho). Os comandos exatos estão em `.github/workflows/plugins.yml`. No Linux: `cmake -S plugins -B b && cmake --build b && ctest --test-dir b`. A conversa entre painel e plugin é conferida com `node plugins/106/testes/painel.cjs b/106/painel` (precisa do Playwright).
+C++17, CMake, Node e JUCE 8.0.4 (baixado sozinho). Os comandos exatos estão em `.github/workflows/plugins.yml`. No Linux: `cmake -S plugins -B b && cmake --build b && ctest --test-dir b`. A conversa entre painel e plugin é conferida com `node plugins/106/testes/painel.cjs b/106/painel` e `node plugins/ms20/testes/painel.cjs b/ms20/painel` (precisa do Playwright).
 
 Licença: AGPLv3 (`LICENSE`), exigida pelo uso gratuito do JUCE.
