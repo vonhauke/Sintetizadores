@@ -98,7 +98,7 @@ void Editor::mandaTudo() {
   for (int i = 0; i < nomes.size(); i++) { const float v = proc.apvts.getRawParameterValue(nomes[i])->load(); enviados[(size_t) i] = v; ps->setProperty(nomes[i], v); }
   auto* o = new juce::DynamicObject();
   o->setProperty("t", "carrega"); o->setProperty("p", juce::var(ps)); o->setProperty("estado", proc.estado()); o->setProperty("memorias", proc.memorias());
-  versao = proc.versaoEstado; passo = -2; bpm = -1; acesas = {}; manda(o);
+  versao = proc.versaoEstado; acesas = {}; manda(o);
 }
 
 void Editor::timerCallback() {
@@ -112,8 +112,6 @@ void Editor::timerCallback() {
   if (mudou) { auto* o = new juce::DynamicObject(); o->setProperty("t", "params"); o->setProperty("p", guarda); manda(o); }
 
   auto* o = new juce::DynamicObject(); const juce::var tique(o); o->setProperty("t", "tique"); bool algo = false;
-  if (const int x = proc.passoAtual; x != passo) { passo = x; o->setProperty("passo", x); algo = true; }
-  if (const float b = proc.bpmHost; std::abs(b - bpm) > 0.005f) { bpm = b; o->setProperty("bpm", b); algo = true; }
   juce::Array<juce::var> liga, desliga;
   for (int b = 0; b < 2; b++) {
     const juce::uint64 agora = proc.soando[(size_t) b], dif = agora ^ acesas[(size_t) b]; acesas[(size_t) b] = agora;

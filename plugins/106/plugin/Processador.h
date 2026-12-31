@@ -37,14 +37,13 @@ class Processador : public juce::AudioProcessor {
 
   struct Evento { enum Tipo { on, off, pedal, bend, trig, panico } tipo; float v; };
   void envia(Evento e);                                    // teclado e alavanca da tela
-  void guardaEstado(const juce::String& json);             // sequência, memória escolhida, canal MIDI
+  void guardaEstado(const juce::String& json);             // memória escolhida, canal MIDI
   void guardaMemorias(const juce::String& json);           // as 128 memórias
   juce::String estado() const { const juce::ScopedLock l(trava); return estadoJson; }
   juce::String memorias() const { const juce::ScopedLock l(trava); return memoriasJson; }
 
   std::atomic<int> versaoEstado{0};                        // sobe quando um projeto é carregado
-  std::atomic<int> passoAtual{-1}, larguraJanela{1155};
-  std::atomic<float> bpmHost{0};                           // 0 = o host não informa andamento
+  std::atomic<int> larguraJanela{1155};
   std::array<std::atomic<juce::uint64>, 2> soando{};
 
  private:
@@ -54,12 +53,10 @@ class Processador : public juce::AudioProcessor {
   void aplicaMidi(const juce::MidiMessage&);
 
   m106::Motor motor; m106::Execucao exec{motor};
-  static constexpr int NP = 33;
+  static constexpr int NP = 32;
   std::array<std::atomic<float>*, NP> crus{};
   std::array<float, NP> aplicados{};
-  std::array<std::atomic<int>, 16> passos{};
-  std::atomic<int> canal{0}; std::atomic<float> bpmPainel{120};
-  std::atomic<bool> carregado{false};
+  std::atomic<int> canal{0};
 
   juce::AbstractFifo fila{512}; std::array<Evento, 512> eventos{};
   juce::CriticalSection trava; juce::String estadoJson, memoriasJson;

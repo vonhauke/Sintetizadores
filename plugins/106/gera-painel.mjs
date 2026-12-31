@@ -4,7 +4,7 @@
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-export const LARGURA = 1650, ALTURA = 1006;
+export const LARGURA = 1650, ALTURA = 732;
 const aqui = dirname(fileURLToPath(import.meta.url)), raiz = join(aqui, '..', '..');
 
 export function gera() {
@@ -32,15 +32,23 @@ body{width:${LARGURA}px;height:${ALTURA}px;transform-origin:0 0;user-select:none
   // controles viram parâmetros, com o valor que aparece na tela
   troca("st.p[k] = v; manda({ t: 'p', k, v });", 'st.p[k] = v; PONTE.param(k, v);');
   troca("st.perf[k] = v; if (PERF_MOTOR[k]) manda({ t: 'p', k, v: PERF_MOTOR[k](v) });", 'st.perf[k] = v; PONTE.param(k, v);');
-  troca("manda({ t: 'ps', p: paraMotor() }); pinta(); pintaSeq(); salva(); diz('Painel", "PONTE.params({ ...st.p, ...st.perf, hold: 0 }); pinta(); pintaSeq(); salva(); diz('Painel");
-  // Hold e sequenciador vivem no plugin
+  troca("manda({ t: 'ps', p: paraMotor() }); pinta(); pintaSeq(); salva();", "PONTE.params({ ...st.p, ...st.perf, hold: 0 }); pinta(); salva();");
+  // o Hold vive no plugin
   bloco("$('hold').addEventListener('click', () => {", "const TECL = $('tecl')", "const poeHold = v => { st.hold = !!v; $('hold').setAttribute('aria-pressed', st.hold); PONTE.param('hold', +st.hold); };\n$('hold').addEventListener('click', () => poeHold(!st.hold));\n\n");
   troca('  if (st.hold) { if (presasHold.has(n)) return; presasHold.add(n); }\n', '');
   troca('  if (st.hold) return;\n', '');
-  bloco('/* Agendamento: um temporizador curto', "$('seq-play').addEventListener", `function poeSeq(v) { seqTocando = !!v; $('seq-play').setAttribute('aria-pressed', String(seqTocando)); $('seq-play').textContent = seqTocando ? 'Stop' : 'Play'; if (!v) marcaPasso(-1); PONTE.param('seq', +seqTocando); }
-const marcaPasso = i => cel.forEach((x, j) => x.c.classList.toggle('agora', i === j));
-const seqToca = () => poeSeq(1), seqPara = () => poeSeq(0);
-`);
+  // sem sequenciador: no Live as notas vêm dos clipes
+  bloco('    <p>Sequenciador de 16 passos', '      <button type="button" class="bp" id="hold"', '    <div class="barra">\n');
+  bloco('    </div>\n    <div class="passos-rol">', '      <button type="button" class="bp" id="midi">', '');
+  bloco('/* ---------- acessórios: sequenciador de 16 passos', '/* botões com confirmação em dois toques', '');
+  troca("  if (!midi && selPasso >= 0) { st.seq.passos[selPasso] = { n: nota, m: 'n' }; selPasso = (selPasso + 1) % 16; pintaSeq(); salva(); }\n", '');
+  troca(' if (seqTocando) seqPara();', '');
+  troca(' selPasso = -1;', '');
+  troca("seq: { bpm: 120, tonica: 0, escala: 'menor', passos: SEQ0() }, ", '');
+  bloco('    if (s.seq && Array.isArray(s.seq.passos)', '    st.oitava', '');
+  troca(' seq: st.seq,', '');
+  troca('Confirmar: zerar painel e sequência', 'Confirmar: zerar painel');
+  troca('Painel e sequência voltaram ao padrão.', 'O painel voltou ao padrão.');
   // teclado do computador: desligado, para não disputar com os atalhos do Live
   bloco("document.addEventListener('keydown', e => {\n  if (digitando(e)", 'const fisicasPc', '');
   // arquivos pela janela do sistema
@@ -60,14 +68,14 @@ function leFita(txt) {
 `);
   // o que o plugin manda para a página
   troca("$('hold').setAttribute('aria-pressed', 'false');\npinta(); pintaSeq();\n", `$('hold').setAttribute('aria-pressed', 'false');
-pinta(); pintaSeq();
+pinta();
 PONTE.escala(${LARGURA}, ${ALTURA});
 function recebeParams(o) {
   for (const k in o) {
     const v = o[k];
     if (k in st.p) { if (st.p[k] !== v) { st.p[k] = v; if (!st.mem.manual) st.mem.edit = true; } }
     else if (k in st.perf) st.perf[k] = Math.round(v * 10) / 10;
-    else if (k === 'hold') poeHold(v); else if (k === 'seq') poeSeq(v);
+    else if (k === 'hold') poeHold(v);
   }
 }
 PONTE.liga(m => {
@@ -79,22 +87,19 @@ PONTE.liga(m => {
       const s = JSON.parse(m.estado || 'null');
       if (s) {
         if (s.mem) st.mem = { g: s.mem.g & 1, b: s.mem.b & 7, n: s.mem.n & 7, manual: !!s.mem.manual, edit: !!s.mem.edit };
-        if (s.seq && Array.isArray(s.seq.passos) && s.seq.passos.length === 16) st.seq = { bpm: limita(+s.seq.bpm || 120, 30, 300), tonica: limita(s.seq.tonica | 0, 0, 11), escala: ESCALAS[s.seq.escala] ? s.seq.escala : 'menor',
-          passos: s.seq.passos.map(x => ({ n: limita(x.n | 0, 24, 108), m: 'npl'.includes(x.m) && x.m ? x.m : 'n' })) };
         st.oitava = limita((s.oitava | 0) || 48, 24, 84); st.canal = limita(s.canal | 0, 0, 16);
       }
     } catch (e) {}
-    pinta(); pintaSeq();
+    pinta();
   }
   else if (m.t === 'tique') {             // ~30 vezes por segundo, só o que mudou
-    if ('passo' in m) marcaPasso(m.passo);
-    if ('bpm' in m) { const c = $('seq-bpm'); c.disabled = m.bpm > 0; c.title = m.bpm > 0 ? 'Segue o andamento do Live' : ''; c.value = m.bpm > 0 ? Math.round(m.bpm * 100) / 100 : st.seq.bpm; }
     for (const n of m.liga || []) if (teclas[n]) teclas[n].classList.add('on');
     for (const n of m.desliga || []) if (teclas[n]) teclas[n].classList.remove('on');
   }
   else if (m.t === 'arquivo') setTimeout(() => leFita(m.d), 0);   // fora da recepção, porque muda os parâmetros
 });
 `);
+  if (/seq-|pintaSeq|selPasso|seqTocando|st\.seq/.test(h)) throw new Error('gera-painel: sobrou código do sequenciador');
   // só ASCII, para os acentos não dependerem da codificação que cada navegador embutido assume
   return h.split(/(<script[\s\S]*?<\/script>)/).map((x, i) => i % 2
     ? x.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))

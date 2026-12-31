@@ -30,9 +30,6 @@ class Motor {
 
   void notaOn(int n);
   void notaOff(int n);
-  void seqOn(int n);                     // notas do sequenciador, contadas à parte
-  void seqOff(int n);
-  void seqPara();
   void pedal(bool v);
   void panico();
 
@@ -64,7 +61,7 @@ class Motor {
   std::vector<float> gTab;
   double aCut = 0, aVca = 0;
   std::array<Voz, NV> vozes;
-  std::array<int, 128> conta{}, seq{};
+  std::array<int, 128> conta{};
   bool pedalOn = false, armado = true; Lista presas, pilha;
   int64_t relogio = 0; int ultima = NV - 1;
   struct { int acc = 0; bool sobe = true, neg = false; double tri = 0; int espera = 0, rampa = 0; bool emEspera = true; double amp = 0; } lfo;

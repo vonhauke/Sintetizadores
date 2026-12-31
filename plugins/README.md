@@ -28,8 +28,8 @@ Baixe `monza-sintetizadores-windows`, descompacte e copie a pasta `Monza 106.vst
 
 ## O que muda em relação à página
 
-- Todos os controles do painel são automatizáveis, e o Live salva tudo no projeto: controles, as 128 memórias, a sequência e o tamanho da janela.
-- O sequenciador segue o andamento e a posição do Live. Com o Live parado, o Play toca sozinho. Um projeto salvo com o Play ligado só começa quando o Live toca.
+- Todos os controles do painel são automatizáveis, e o Live salva tudo no projeto: controles, as 128 memórias e o tamanho da janela.
+- Não há sequenciador, por decisão do usuário: no Live as notas vêm dos clipes. O mesmo vale para os próximos sintetizadores; nas baterias, perguntar antes.
 - O teclado do computador não toca notas, para não disputar com os atalhos do Live.
 - KEY TRANSPOSE vale só para o teclado da tela.
 - O pânico corta a nota. Na página, com o VCA em ENV, ela continua soando.
@@ -41,12 +41,11 @@ Trilha MIDI nova, só com o plugin. Clique em **Zerar** duas vezes antes de cada
 1. **Afinação.** Deixe estes valores e o resto como o Zerar deixou: RANGE 8', só a onda dente de serra ligada, SUB 0, NOISE 0, DCO LFO 0, HPF 1, VCF FREQ 127, VCF RES 0, VCF ENV 0, VCF LFO 0, VCA em GATE, VCA LEVEL 64, CHORUS OFF, VOLUME 8. Ponha o Tuner do Live depois do plugin e toque A3 no Live (nota MIDI 69). Espere A3, 440 Hz, com desvio de poucos cents.
 2. **Timbre.** Compare as memórias A11 (Brass) e A15 (Moving Strings) com a página, com as mesmas notas.
 3. **Automação.** Grave o movimento de VCF FREQ e toque de volta. O slider do painel deve se mover sozinho.
-4. **Projeto.** Mude um slider, grave numa memória (WRITE), altere um passo da sequência, salve, feche e abra o Live. Tudo deve voltar.
-5. **Sequenciador.** Ligue o Play do painel e dê Play no Live com o metrônomo. Os passos devem cair no tempo, também em loop e ao mudar o andamento.
-6. **Janela.** Redimensione pelo canto, feche e reabra. Depois de clicar no painel, veja se a barra de espaço ainda dá Play no Live.
-7. **Várias instâncias.** Abra quatro e olhe o medidor de CPU.
+4. **Projeto.** Mude um slider, grave numa memória (WRITE), salve, feche e abra o Live. Tudo deve voltar.
+5. **Janela.** Redimensione pelo canto, feche e reabra. Depois de clicar no painel, veja se a barra de espaço ainda dá Play no Live.
+6. **Várias instâncias.** Abra quatro e olhe o medidor de CPU.
 
-O item 6 é o de maior risco, porque o painel é uma página web dentro do Live.
+O item 5 é o de maior risco, porque o painel é uma página web dentro do Live.
 
 ## Compilar
 

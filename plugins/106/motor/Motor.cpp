@@ -103,7 +103,7 @@ void Motor::prepara(double taxa) {
   aCut = 1 - std::exp(-1 / (522e-6 * fs2));    // (b) RC do CV do VCF
   aVca = 1 - std::exp(-1 / (687e-6 * fs2));    // (b) RC do CV do VCA
   for (int i = 0; i < NV; i++) { vozes[(size_t) i] = Voz(); vozes[(size_t) i].i = i; vozes[(size_t) i].ph = (double) i / NV; }
-  conta.fill(0); seq.fill(0); pedalOn = false; armado = true; presas.q = pilha.q = 0; relogio = 0; ultima = NV - 1;
+  conta.fill(0); pedalOn = false; armado = true; presas.q = pilha.q = 0; relogio = 0; ultima = NV - 1;
   lfo = {}; lenFenda = PASSO_S * fs / NV; ateFenda = lenFenda; fenda = 0;
   semente = 22222; sementeCh = 777;
   // decimador de meia banda (59 coeficientes, janela de Kaiser)
@@ -167,15 +167,12 @@ void Motor::solta(int n) {
   } else larga();
   if (std::none_of(vozes.begin(), vozes.end(), [](const Voz& v) { return v.gate; })) armado = true;
 }
-void Motor::seqOn(int n) { if (n < 0 || n > 127) return; notaOn(n); seq[(size_t) n]++; }
-void Motor::seqOff(int n) { if (n < 0 || n > 127 || !seq[(size_t) n]) return; seq[(size_t) n]--; notaOff(n); }
-void Motor::seqPara() { for (int n = 0; n < 128; n++) while (seq[(size_t) n]) seqOff(n); }
 void Motor::pedal(bool v) {
   pedalOn = v;
   if (!v) { for (int i = 0; i < presas.q; i++) solta(presas.v[(size_t) i]); presas.q = 0; }
 }
 void Motor::panico() {
-  conta.fill(0); seq.fill(0); presas.q = pilha.q = 0;
+  conta.fill(0); presas.q = pilha.q = 0;
   for (auto& v : vozes) { if (v.gate) v.fase = 3; v.gate = false; }
   armado = true;
 }

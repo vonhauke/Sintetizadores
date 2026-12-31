@@ -28,7 +28,7 @@ const Def DEFS[] = {
   {"portaOn", "Portamento On", Tipo::chave, 0, 1, 0, ""},
   {"bendDco", "Bender DCO", Tipo::dezena, 0, 10, 1.7f, ""}, {"bendVcf", "Bender VCF", Tipo::dezena, 0, 10, 0, ""}, {"bendLfo", "Bender LFO", Tipo::dezena, 0, 10, 5, ""},
   {"assign", "Assign Mode", Tipo::opcoes, 0, 2, 0, "Poly 1|Poly 2|Unison"},
-  {"hold", "Hold", Tipo::chave, 0, 1, 0, ""}, {"seq", "Sequencer Play", Tipo::chave, 0, 1, 0, ""},
+  {"hold", "Hold", Tipo::chave, 0, 1, 0, ""},
 };
 constexpr int NDEF = (int) (sizeof(DEFS) / sizeof(DEFS[0]));
 }  // namespace
@@ -60,9 +60,6 @@ Processador::Processador()
     : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)), apvts(*this, nullptr, "Monza106", leiaute()) {
   for (int i = 0; i < NP; i++) crus[(size_t) i] = apvts.getRawParameterValue(DEFS[i].id);
   aplicados.fill(std::numeric_limits<float>::quiet_NaN());
-  // a mesma sequência inicial da página
-  const int n[] = {48, 48, 60, 55, 51, 51, 58, 55, 48, 48, 60, 63, 55, 55, 53, 50};
-  for (int i = 0; i < 16; i++) passos[(size_t) i] = n[i] | ((i == 5 || i == 13 ? 'l' : i == 9 ? 'p' : 'n') << 8);
 }
 
 void Processador::prepareToPlay(double taxa, int) { exec.prepara(taxa); }
@@ -88,12 +85,10 @@ void Processador::aplicaParametros() {
       case 5: p.bendLfo = v / 10.0; break;
       case 6: if (p.assign != n) { exec.soltaTudo(); p.assign = n; } break;
       case 7: exec.hold(n != 0); break;
-      case 8: exec.ligaSeq(n != 0, carregado.exchange(false)); break;
       default: break;
     }
   }
   if (mudou) motor.atualiza();
-  for (size_t i = 0; i < 16; i++) { const int x = passos[i].load(std::memory_order_relaxed); exec.seq[i] = {x & 127, (char) (x >> 8)}; }
 }
 
 void Processador::aplicaMidi(const juce::MidiMessage& m) {
@@ -125,21 +120,12 @@ void Processador::processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& 
       }
     });
   }
-  m106::Transporte t; t.bpm = bpmPainel.load(); float informado = 0;
-  if (auto* ph = getPlayHead())
-    if (const auto pos = ph->getPosition()) {
-      if (const auto b = pos->getBpm(); b && *b > 0) { t.bpm = *b; informado = (float) *b; }
-      if (const auto q = pos->getPpqPosition()) { t.ppq = *q; t.tocando = pos->getIsPlaying(); }
-    }
-  bpmHost = informado;
-
-  const int n = buf.getNumSamples(); const double porAmostra = t.bpm / 60 / getSampleRate();
+  const int n = buf.getNumSamples();
   float* L = buf.getWritePointer(0); float* R = buf.getWritePointer(1); int i = 0;
-  auto ate = [&](int fim) { if (fim > i) { exec.processa(L + i, R + i, fim - i, t); t.ppq += (fim - i) * porAmostra; i = fim; } };
+  auto ate = [&](int fim) { if (fim > i) { motor.processa(L + i, R + i, fim - i); i = fim; } };
   for (const auto m : midi) { ate(juce::jlimit(i, n, m.samplePosition)); aplicaMidi(m.getMessage()); }
   ate(n);
 
-  passoAtual = exec.passoAtual();
   for (int b = 0; b < 2; b++) { juce::uint64 x = 0; for (int j = 0; j < 64; j++) if (exec.soando(b * 64 + j)) x |= (juce::uint64) 1 << j; soando[(size_t) b] = x; }
 }
 
@@ -148,13 +134,6 @@ void Processador::envia(Evento e) { fila.write(1).forEach([&](int i) { eventos[(
 void Processador::leEstado(const juce::String& json) {
   const auto v = juce::JSON::parse(json);
   canal = juce::jlimit(0, 16, (int) v.getProperty("canal", 0));
-  const auto s = v.getProperty("seq", {});
-  bpmPainel = juce::jlimit(30.0f, 300.0f, (float) (double) s.getProperty("bpm", 120.0));
-  if (const auto* a = s.getProperty("passos", {}).getArray(); a != nullptr && a->size() == 16)
-    for (int i = 0; i < 16; i++) {
-      const auto& x = a->getReference(i); const auto modo = x.getProperty("m", "n").toString();
-      passos[(size_t) i] = juce::jlimit(0, 127, (int) x.getProperty("n", 60)) | ((modo == "p" ? 'p' : modo == "l" ? 'l' : 'n') << 8);
-    }
 }
 void Processador::guardaEstado(const juce::String& json) {
   { const juce::ScopedLock l(trava); if (json == estadoJson) return; estadoJson = json; }
@@ -174,9 +153,7 @@ void Processador::setStateInformation(const void* dados, int tam) {
   const auto x = getXmlFromBinary(dados, tam);
   if (x == nullptr || !x->hasTagName(apvts.state.getType())) return;
   const auto s = juce::ValueTree::fromXml(*x);
-  carregado = true;                                        // projeto salvo com o Play ligado espera o Live tocar
   apvts.replaceState(s);
-  if (apvts.getRawParameterValue("seq")->load() < 0.5f) carregado = false;
   const auto e = s.getProperty("estado").toString();
   { const juce::ScopedLock l(trava); estadoJson = e; memoriasJson = s.getProperty("memorias").toString(); }
   if (e.isNotEmpty()) leEstado(e);
