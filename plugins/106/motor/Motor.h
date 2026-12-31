@@ -22,7 +22,7 @@ struct Parametros {
 
 class Motor {
  public:
-  explicit Motor(double fs = 48000) { prepara(fs); }
+  explicit Motor(double taxa = 48000) { prepara(taxa); }
   void prepara(double fs);               // aloca e zera tudo, menos os parâmetros
 
   Parametros p;                          // depois de mudar algo aqui, chamar atualiza()
