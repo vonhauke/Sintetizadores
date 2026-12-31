@@ -1,0 +1,60 @@
+name: plugins
+on:
+  push:
+    paths: ['plugins/**', '106/**', '106-original/**', 'fonts/**', 'tests/medicao/106/**', '.github/workflows/plugins.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vst3:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, nome: windows }
+          - { os: macos-latest, nome: macos-arm64 }
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: WebView2 SDK (Windows)
+        if: runner.os == 'Windows'
+        run: nuget install Microsoft.Web.WebView2 -Version 1.0.2903.40 -OutputDirectory pacotes
+      - name: Configura
+        run: |
+          extra=()
+          if [ "$RUNNER_OS" = Windows ]; then extra=(-DJUCE_WEBVIEW2_PACKAGE_LOCATION="$(cygpath -m "$PWD/pacotes")"); fi
+          if [ "$RUNNER_OS" = macOS ]; then extra=(-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0); fi
+          cmake -S plugins -B b -DCMAKE_BUILD_TYPE=Release "${extra[@]}"
+      - name: Compila
+        run: cmake --build b --config Release --parallel
+      - name: Testes (som igual ao da página, execução, estado)
+        run: ctest --test-dir b -C Release --output-on-failure --no-tests=error
+      - name: Junta e assina
+        run: |
+          mkdir saida
+          find b -path "*_artefacts/Release/VST3/*.vst3" -prune -exec cp -R {} saida/ \;
+          if [ "$RUNNER_OS" = macOS ]; then for f in saida/*.vst3; do codesign --force --deep -s - "$f"; codesign --verify --deep "$f"; done; fi
+          cp plugins/LICENSE saida/LICENSE.txt
+          ls -R saida
+      - name: pluginval
+        run: |
+          if [ "$RUNNER_OS" = Windows ]; then z=pluginval_Windows.zip; p=pv/pluginval.exe; else z=pluginval_macOS.zip; p=pv/pluginval.app/Contents/MacOS/pluginval; fi
+          curl -sSfL -o pv.zip "https://github.com/Tracktion/pluginval/releases/download/v1.0.4/$z"
+          if [ "$RUNNER_OS" = Windows ]; then 7z x -bso0 -opv pv.zip; else unzip -q pv.zip -d pv; fi
+          for f in saida/*.vst3; do "$p" --strictness-level 8 --validate-in-process --timeout-ms 300000 --validate "$PWD/$f"; done
+      - name: Compacta (o zip do macOS preserva permissões e assinatura)
+        run: |
+          if [ "$RUNNER_OS" = macOS ]; then (cd saida && zip -qry ../monza-sintetizadores-macos-arm64.zip .); else (cd saida && 7z a -bso0 ../monza-sintetizadores-windows.zip .); fi
+      - uses: actions/upload-artifact@v6
+        with:
+          name: monza-sintetizadores-${{ matrix.nome }}
+          path: monza-sintetizadores-*.zip
+          if-no-files-found: error
