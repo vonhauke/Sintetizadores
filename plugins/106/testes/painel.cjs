@@ -36,7 +36,9 @@ const { chromium } = require('playwright'), assert = require('node:assert/strict
   // gravar numa memória, SAVE e LOAD
   await p.getByTitle(/^WRITE/).click(); await p.getByTitle('PATCH NUMBER 1').click(); l = await pega(); const mem = l.find(m => m.t === 'memorias'); assert.equal(JSON.parse(mem.d).length, 128);
   await p.getByTitle(/^SAVE/).click(); l = await pega(); const arq = l.find(m => m.t === 'salvaArquivo'); assert.ok(arq);
-  await p.getByTitle(/^LOAD/).click(); assert.ok((await pega()).some(m => m.t === 'abreArquivo')); await p.evaluate(d => recebe({ t: 'arquivo', d }), arq.d); l = await pega(); assert.equal(new Set(params(l).map(m => m.k)).size, 24); assert.ok(l.some(m => m.t === 'memorias'));
+  await p.getByTitle(/^LOAD/).click(); assert.ok((await pega()).some(m => m.t === 'abreArquivo')); 
+  const outro = JSON.parse(arq.d); assert.notDeepEqual(outro.patches[9], outro.patches[0]); outro.patches[9] = outro.patches[0];   // um arquivo diferente do que já está no projeto: o igual não é salvo de novo
+  await p.evaluate(d => recebe({ t: 'arquivo', d }), JSON.stringify(outro)); l = await pega(); assert.equal(new Set(params(l).map(m => m.k)).size, 24); assert.deepEqual(JSON.parse(l.find(m => m.t === 'memorias').d), outro.patches);
   // Zerar volta também os controles fora da memória
   await p.locator('#zerar').click(); await p.locator('#zerar').click(); l = params(await pega()); for (const n of ['volume', 'transpose', 'hold', 'assign', 'vcfFreq']) assert.ok(l.some(m => m.k === n), n);
   // teclas acesas, vindas do plugin
