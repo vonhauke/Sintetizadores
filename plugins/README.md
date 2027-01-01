@@ -7,6 +7,9 @@ Versões VST3 dos sintetizadores deste repositório. O som é refeito em C++ e c
 | Monza 106 | `106-original/` | abre no Live (Mac); falta o roteiro de teste abaixo |
 | Monza 20 | `ms20/` | testado e aprovado no Live (Mac) |
 | Monza 2600 | `arp2600/` | pronto; falta testar no Live |
+| Monza CZ | `cz101/` | pronto; falta testar no Live |
+| Monza 8 | `jupiter8/` | pronto; falta testar no Live |
+| Monza 7 | `dx7/` | pronto; falta testar no Live |
 
 ## Instalar no Mac (Apple Silicon)
 
@@ -16,8 +19,8 @@ Versões VST3 dos sintetizadores deste repositório. O som é refeito em C++ e c
 4. Rode no Terminal, uma linha de cada vez:
 
    ```
-   for p in "106" "20"; do sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
-   for p in "106" "20"; do sudo codesign --force --deep -s - "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
+   for p in "106" "20" "2600" "CZ" "8" "7"; do sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
+   for p in "106" "20" "2600" "CZ" "8" "7"; do sudo codesign --force --deep -s - "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
    ```
 
    Os plugins não têm assinatura da Apple. Sem essas linhas o macOS os bloqueia, a cada versão baixada.
@@ -29,12 +32,15 @@ Baixe `monza-sintetizadores-windows`, descompacte e copie as pastas `.vst3` para
 
 ## O que muda em relação à página
 
-- Todos os controles do painel são automatizáveis, e o Live salva tudo no projeto: controles, memórias do 106, cabos do 20 e o tamanho da janela.
-- Não há sequenciador, por decisão do usuário: no Live as notas vêm dos clipes. O mesmo vale para os próximos sintetizadores; nas baterias, perguntar antes.
+- Todos os controles do painel são automatizáveis, e o Live salva tudo no projeto: controles, memórias, cabos e o tamanho da janela.
+- Não há sequenciador, por decisão do usuário: no Live as notas vêm dos clipes. O mesmo vale para os próximos sintetizadores; as baterias têm sequenciador, preso ao Play e ao andamento do Live.
 - O teclado do computador não toca notas, para não disputar com os atalhos do Live.
 - Monza 106: KEY TRANSPOSE vale só para o teclado da tela.
 - Monza 106: o pânico corta a nota. Na página, com o VCA em ENV, ela continua soando.
 - Monza 20: o processador de sinal externo só recebe sinais do próprio painel de cabos, como na página. O pitch bend move a roda, que só age com cabo no jack RODA.
+- Monza CZ: o canal MIDI e o program change da tela MIDI são só visuais. O segundo timbre do TONE MIX fica no projeto, mas não é automatizável.
+- Monza 8: o arpejador fica, porque é do aparelho. Em EXT ele segue o Play e o andamento do Live, um passo por semicolcheia. Trocar o ASSIGN MODE com notas presas as solta, e soltar o HOLD tira do arpejador as teclas que não estão apertadas.
+- Monza 7: o Hold do painel e o pedal de sustain (CC 64) se somam. Trocar POLY/MONO corta as notas presas. MIDI CHANNEL é só visual, e o program change não troca de voz. No COMPARE, o Live vê os controles da voz guardada enquanto ela toca.
 
 ## Teste no Live: Monza 106
 
@@ -65,6 +71,6 @@ Cada pasta traz `motor/`, `plugin/Processador.*`, `testes/` e `gera-painel.mjs`.
 
 ## Compilar
 
-C++17, CMake, Node e JUCE 8.0.4 (baixado sozinho). Os comandos exatos estão em `.github/workflows/plugins.yml`. No Linux: `cmake -S plugins -B b && cmake --build b && ctest --test-dir b`. A conversa entre painel e plugin é conferida com `node plugins/106/testes/painel.cjs b/106/painel` e `node plugins/ms20/testes/painel.cjs b/ms20/painel` (precisa do Playwright).
+C++17, CMake, Node e JUCE 8.0.4 (baixado sozinho). Os comandos exatos estão em `.github/workflows/plugins.yml`. No Linux: `cmake -S plugins -B b && cmake --build b && ctest --test-dir b`. A conversa entre painel e plugin é conferida com `node plugins/<pasta>/testes/painel.cjs b/<pasta>/painel`, para cada plugin (precisa do Playwright).
 
 Licença: AGPLv3 (`LICENSE`), exigida pelo uso gratuito do JUCE.

@@ -6,7 +6,7 @@ import { availableParallelism, tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 export function sorteio(semente) { let s = semente >>> 0; return n => (s = (Math.imul(s, 1103515245) + 12345) >>> 0) / 4294967296 * n; }
-export async function compara({ Motor, exe, cenarios, msg, limite = -100, mudosOk = 0, perturba }) {
+export async function compara({ Motor, exe, cenarios, msg, limite = -100, mudosOk = 0, perturba, linha = x => x }) {
   const dir = mkdtempSync(join(tmpdir(), 'paridade-')); let falhas = 0, pior = -999, cpu = 0, mudos = 0, caos = 0, i = 0;
   const rendeJs = (fs, ev, mexe) => {
     const m = new Motor(fs), L = new Float32Array(128), R = new Float32Array(128), tudo = []; if (mexe) mexe(m);
@@ -22,7 +22,7 @@ export async function compara({ Motor, exe, cenarios, msg, limite = -100, mudosO
     const saida = await new Promise((ok, ruim) => {
       const p = spawn(exe, [arq]); let o = '', e = ''; p.stdout.on('data', d => { o += d; }); p.stderr.on('data', d => { e += d; });
       p.on('close', c => c === 0 ? ok(o) : ruim(new Error(`render falhou em "${nome}": ${c} ${e}`)));
-      p.stdin.end(fs + '\n' + ev.map(x => x.join(' ')).join('\n'));
+      p.stdin.end(fs + '\n' + ev.map(x => linha(x).join(' ')).join('\n'));
     });
     const buf = readFileSync(arq), y = new Float32Array(buf.buffer, buf.byteOffset, buf.length / 4), x = rendeJs(fs, ev);
     rmSync(arq);

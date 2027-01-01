@@ -75,7 +75,7 @@ void Janela::recebe(const juce::var& m) {
     else proc.mensagem(m);
   }
   else if (t == "fim") fimDosGestos();
-  else if (t == "on") proc.envia({Base::on, num("n")});
+  else if (t == "on") proc.envia({Base::on, num("n"), m.hasProperty("v") ? juce::jlimit(1, 127, (int) num("v")) : 100});
   else if (t == "off") proc.envia({Base::off, num("n")});
   else if (t == "panico") proc.envia({Base::panico, 0});
   else if (t == "estado") proc.guardaEstado(d.toString());

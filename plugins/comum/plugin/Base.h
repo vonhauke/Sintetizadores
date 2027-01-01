@@ -46,7 +46,7 @@ class Base : public juce::AudioProcessor {
   const Ficha ficha;
   juce::AudioProcessorValueTreeState apvts;
   float valor(int i) const { return crus[(size_t) i]->load(); }
-  struct Evento { int tipo; float v; };
+  struct Evento { int tipo; float v; int vel = 100; };
   enum { on, off, panico, primeiroLivre };                 // tipos comuns; cada plugin continua a partir de primeiroLivre
   void envia(Evento);
   virtual void mensagem(const juce::var&) {}               // o que a página manda e a janela não conhece
@@ -62,6 +62,7 @@ class Base : public juce::AudioProcessor {
   std::atomic<int> luzes{0};                               // LEDs do painel, um bit cada
 
  protected:
+  struct { bool tocando = false; double bpm = 120, ppq = 0; } tempo;   // o Live no começo de cada rende(); ppq em semínimas
   // thread de áudio
   virtual void parametro(int i, float v) = 0;              // só quando muda; i segue a ordem de ficha.defs
   virtual void depoisDosParametros() {}                    // uma vez por bloco com mudança

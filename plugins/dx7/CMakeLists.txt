@@ -1,0 +1,5 @@
+monza_motor(dx7)
+if(MONZA_PLUGIN)
+  monza_plugin(dx7 Monza7 "Monza 7" Mz07 com.monza.7 dx7/index.html)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/plano.mjs)
+endif()

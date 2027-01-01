@@ -1,8 +1,9 @@
 // O que fica entre o MIDI e qualquer motor: Hold e contagem de teclas. Sem JUCE e sem alocação.
-// O motor precisa ter notaOn(int), notaOff(int) e panico().
+// O motor precisa ter notaOn(nota) ou notaOn(nota, velocidade), notaOff(nota) e panico().
 #pragma once
 #include <array>
 #include <cstddef>
+#include <type_traits>
 
 namespace comum {
 
@@ -12,10 +13,11 @@ class Teclas {
   explicit Teclas(Motor& m) : motor(m) {}
   void zera() { fisicas.fill(0); presas.fill(false); }
 
-  void notaOn(int n) {
+  void notaOn(int n, int vel = 100) {
     if (n < 0 || n > 127) return;
     const bool antes = soando(n); fisicas[(size_t) n]++; if (segura) presas[(size_t) n] = true;
-    if (!antes) motor.notaOn(n);
+    if (antes) return;
+    if constexpr (std::is_invocable_v<decltype(&Motor::notaOn), Motor&, int, int>) motor.notaOn(n, vel); else motor.notaOn(n);
   }
   void notaOff(int n) {
     if (n < 0 || n > 127 || !fisicas[(size_t) n]) return;

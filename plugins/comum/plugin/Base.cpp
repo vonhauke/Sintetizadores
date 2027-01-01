@@ -42,9 +42,14 @@ void Base::processBlock(juce::AudioBuffer<float>& buf, juce::MidiBuffer& mensage
   if (mudou) depoisDosParametros();
   fila.read(fila.getNumReady()).forEach([this](int i) { evento(eventos[(size_t) i]); });
 
+  tempo.tocando = false;
+  if (auto* t = getPlayHead()) if (const auto pos = t->getPosition()) {
+    tempo.bpm = pos->getBpm().orFallback(120.0); tempo.ppq = pos->getPpqPosition().orFallback(0.0); tempo.tocando = pos->getIsPlaying() && pos->getPpqPosition().hasValue();
+  }
+
   const int n = buf.getNumSamples();
   float* L = buf.getWritePointer(0); float* R = buf.getWritePointer(1); int i = 0;
-  auto ate = [&](int fim) { if (fim > i) { rende(L + i, R + i, fim - i); i = fim; } };
+  auto ate = [&](int fim) { if (fim > i) { rende(L + i, R + i, fim - i); tempo.ppq += (fim - i) * tempo.bpm / (60 * getSampleRate()); i = fim; } };
   for (const auto m : mensagens) { ate(juce::jlimit(i, n, m.samplePosition)); midi(m.getMessage()); }
   ate(n);
   for (int b = 0; b < 2; b++) { juce::uint64 x = 0; for (int j = 0; j < 64; j++) if (teclaSoando(b * 64 + j)) x |= (juce::uint64) 1 << j; soando[(size_t) b] = x; }

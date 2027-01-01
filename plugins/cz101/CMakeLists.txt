@@ -1,0 +1,5 @@
+monza_motor(cz101)
+if(MONZA_PLUGIN)
+  monza_plugin(cz101 MonzaCZ "Monza CZ" MzCZ com.monza.cz cz101/index.html)
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/plano.mjs)
+endif()
