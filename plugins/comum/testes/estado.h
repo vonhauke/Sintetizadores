@@ -18,6 +18,7 @@ inline void poe(comum::Base& p, const char* id, float v) { auto* q = p.apvts.get
 inline float le(comum::Base& p, const char* id) { return p.apvts.getRawParameterValue(id)->load(); }
 // salva `a`, carrega em `b` e confere que tudo voltou; depois tenta estados inválidos
 inline void idaEVolta(comum::Base& a, comum::Base& b) {
+  OK(a.larguraJanela <= 1300 && a.larguraJanela * a.ficha.altura / a.ficha.largura <= 720 && a.larguraJanela >= a.larguraMin());
   a.larguraJanela = a.larguraMin() + 50;
   juce::MemoryBlock salvo; a.getStateInformation(salvo); b.setStateInformation(salvo.getData(), (int) salvo.getSize());
   for (auto* q : a.getParameters()) { auto* i = dynamic_cast<juce::AudioProcessorParameterWithID*>(q); OK(i && std::abs(b.apvts.getParameter(i->paramID)->getValue() - q->getValue()) < 1e-4f); }

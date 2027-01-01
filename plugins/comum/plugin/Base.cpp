@@ -26,7 +26,7 @@ static juce::AudioProcessorValueTreeState::ParameterLayout leiaute(const std::ve
 
 Base::Base(const Ficha& f)
     : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
-      ficha(f), apvts(*this, nullptr, f.etiqueta, leiaute(f.defs)), larguraJanela(juce::roundToInt(f.largura * juce::jmin(0.7, 720.0 / f.altura))) {
+      ficha(f), apvts(*this, nullptr, f.etiqueta, leiaute(f.defs)), larguraJanela(juce::roundToInt(f.largura * juce::jmin(0.7, 720.0 / f.altura, 1300.0 / f.largura)))  {   // 1300: cabe na tela de um notebook
   for (auto& d : ficha.defs) crus.push_back(apvts.getRawParameterValue(d.id));
   aplicados.assign(crus.size(), std::numeric_limits<float>::quiet_NaN());
 }
