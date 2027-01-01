@@ -46,10 +46,12 @@ class Base : public juce::AudioProcessor {
   const Ficha ficha;
   juce::AudioProcessorValueTreeState apvts;
   float valor(int i) const { return crus[(size_t) i]->load(); }
-  struct Evento { int tipo; float v; int vel = 100; };
+  struct Evento { int tipo; float v; int vel = 100, extra = 0; };
   enum { on, off, panico, primeiroLivre };                 // tipos comuns; cada plugin continua a partir de primeiroLivre
   void envia(Evento);
   virtual void mensagem(const juce::var&) {}               // o que a página manda e a janela não conhece
+  virtual void janelaFechou() {}
+  virtual bool noTique(juce::DynamicObject&) { return false; }   // 30 vezes por segundo: o que mais mandar à página; true se pôs algo
   void guardaEstado(const juce::String& json);             // o que a página guarda além dos controles
   void guardaMemorias(const juce::String& json);
   juce::String estado() const { const juce::ScopedLock l(trava); return estadoJson; }
@@ -72,6 +74,7 @@ class Base : public juce::AudioProcessor {
   virtual bool teclaSoando(int n) const = 0;
   // thread de mensagens
   virtual void leEstado(const juce::var&) {}
+  virtual void leMemorias(const juce::String&) {}
   virtual void depoisDeCarregar() {}
 
  private:

@@ -5,6 +5,7 @@
 #include "teste.h"
 #include "../plugin/Base.h"
 using Valores = std::initializer_list<std::pair<const char*, float>>;
+inline void prepara(comum::Base& p) { p.setRateAndBufferSizeDetails(48000, 480); p.prepareToPlay(48000, 480); }   // como o Live: a taxa vem antes
 inline float anda(comum::Base& p, double s, juce::MidiBuffer m = {}) {       // pico dos últimos 50 ms
   juce::AudioBuffer<float> b(2, 480); float nivel = 0; const int N = (int) (s * 100);
   for (int i = 0; i < N; i++) { b.clear(); p.processBlock(b, m); m.clear(); if (i >= N - 5) nivel = juce::jmax(nivel, b.getMagnitude(0, 480)); }

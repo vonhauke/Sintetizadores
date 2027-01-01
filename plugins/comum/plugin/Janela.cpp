@@ -48,7 +48,7 @@ Janela::Janela(Base& p) : AudioProcessorEditor(p), proc(p) {
   if (web) web->goToURL(Web::getResourceProviderRoot());
   startTimerHz(30);
 }
-Janela::~Janela() { stopTimer(); fimDosGestos(); }
+Janela::~Janela() { stopTimer(); fimDosGestos(); proc.janelaFechou(); }
 void Janela::resized() { proc.larguraJanela = getWidth(); if (web) web->setBounds(getLocalBounds()); }
 void Janela::paint(juce::Graphics& g) {
   g.fillAll(juce::Colour(0xff171a1d));
@@ -90,9 +90,28 @@ void Janela::recebe(const juce::var& m) {
     arquivo = std::make_unique<juce::FileChooser>(juce::String::fromUTF8("Abrir memórias"), juce::File::getSpecialLocation(juce::File::userDocumentsDirectory), "*.json");
     arquivo->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this](const juce::FileChooser& c) {
       const auto f = c.getResult(); if (!f.existsAsFile()) return;
-      auto* o = new juce::DynamicObject(); o->setProperty("t", "arquivo"); o->setProperty("d", f.getSize() < 1000000 ? f.loadFileAsString() : juce::String()); manda(o); });
+      auto* o = new juce::DynamicObject(); o->setProperty("t", "arquivo"); o->setProperty("d", f.getSize() < 8000000 ? f.loadFileAsString() : juce::String()); manda(o); });
+  }
+  else if (t == "abreAudio") {
+    juce::AudioFormatManager formatos; formatos.registerBasicFormats();
+    arquivo = std::make_unique<juce::FileChooser>(juce::String::fromUTF8("Abrir áudio"), juce::File::getSpecialLocation(juce::File::userMusicDirectory), formatos.getWildcardForAllFormats());
+    arquivo->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles, [this](const juce::FileChooser& c) {
+      const auto f = c.getResult(); if (f.existsAsFile()) mandaAudio(f); });
   }
   else proc.mensagem(m);
+}
+
+// Em mono, float32 em base64. Só os primeiros 12 s viajam; a página usa `total` para avisar que não cabe tudo.
+void Janela::mandaAudio(const juce::File& f) {
+  juce::AudioFormatManager formatos; formatos.registerBasicFormats();
+  auto* o = new juce::DynamicObject(); o->setProperty("t", "audio"); o->setProperty("nome", f.getFileName());
+  if (const std::unique_ptr<juce::AudioFormatReader> r(formatos.createReaderFor(f)); r && r->sampleRate > 0 && r->numChannels > 0) {
+    const int n = (int) juce::jmin(r->lengthInSamples, (juce::int64) (12 * r->sampleRate)), canais = (int) juce::jmin(2u, r->numChannels);
+    juce::AudioBuffer<float> b(canais, juce::jmax(1, n)); b.clear(); r->read(&b, 0, n, 0, true, true);
+    if (canais == 2) { b.addFrom(0, 0, b, 1, 0, n); b.applyGain(0, 0, n, 0.5f); }
+    o->setProperty("fs", r->sampleRate); o->setProperty("total", (double) r->lengthInSamples); o->setProperty("d", juce::Base64::toBase64(b.getReadPointer(0), (size_t) n * sizeof(float)));
+  }
+  manda(o);
 }
 
 void Janela::mandaTudo() {
@@ -122,6 +141,7 @@ void Janela::timerCallback() {
   }
   if (!liga.isEmpty()) { o->setProperty("liga", liga); algo = true; }
   if (!desliga.isEmpty()) { o->setProperty("desliga", desliga); algo = true; }
+  if (proc.noTique(*o)) algo = true;
   if (algo && web) web->emitEventIfBrowserIsVisible("plugin", tique);
 }
 

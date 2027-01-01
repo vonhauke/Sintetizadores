@@ -34,7 +34,7 @@ jobs:
           if [ "$RUNNER_OS" = macOS ]; then extra=(-DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0); fi
           cmake -S plugins -B b -DCMAKE_BUILD_TYPE=Release "${extra[@]}"
       - name: Compila
-        run: cmake --build b --config Release --parallel
+        run: cmake --build b --config Release --parallel 4   # sem número, o make do macOS abre tudo de uma vez e fica sem memória
       - name: Testes (som igual ao da página, teclas, estado)
         run: ctest --test-dir b -C Release --output-on-failure --no-tests=error
       - name: Junta e assina

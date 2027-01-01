@@ -1,4 +1,5 @@
 #pragma once
+#include <juce_audio_formats/juce_audio_formats.h>
 #include <juce_gui_extra/juce_gui_extra.h>
 
 #include <set>
@@ -22,6 +23,7 @@ class Janela : public juce::AudioProcessorEditor, private juce::Timer {
   void fimDosGestos();
   void manda(juce::DynamicObject* o);
   void mandaTudo();
+  void mandaAudio(const juce::File&);
   static juce::WebBrowserComponent::Options opcoes(Janela&);
 
   Base& proc;

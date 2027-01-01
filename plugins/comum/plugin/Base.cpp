@@ -63,6 +63,7 @@ void Base::guardaEstado(const juce::String& json) {
 }
 void Base::guardaMemorias(const juce::String& json) {
   { const juce::ScopedLock l(trava); if (json == memoriasJson) return; memoriasJson = json; }
+  leMemorias(json);
   updateHostDisplay(ChangeDetails().withNonParameterStateChanged(true));
 }
 void Base::getStateInformation(juce::MemoryBlock& saida) {
@@ -75,8 +76,9 @@ void Base::setStateInformation(const void* dados, int tam) {
   if (x == nullptr || !x->hasTagName(apvts.state.getType())) return;
   const auto s = juce::ValueTree::fromXml(*x);
   apvts.replaceState(s);
-  const auto e = s.getProperty("estado").toString();
-  { const juce::ScopedLock l(trava); estadoJson = e; memoriasJson = s.getProperty("memorias").toString(); }
+  const auto e = s.getProperty("estado").toString(), mem = s.getProperty("memorias").toString();
+  { const juce::ScopedLock l(trava); estadoJson = e; memoriasJson = mem; }
+  leMemorias(mem);
   leEstado(juce::JSON::parse(e));
   larguraJanela = juce::jlimit(larguraMin(), larguraMax(), (int) s.getProperty("largura", larguraJanela.load()));
   depoisDeCarregar(); versaoEstado++;

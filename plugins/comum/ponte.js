@@ -11,6 +11,8 @@ window.PONTE = (() => {
   window.addEventListener('pointerdown', () => { apertado = true; }, true);
   for (const ev of ['pointerup', 'pointercancel']) window.addEventListener(ev, () => { apertado = false; setTimeout(fim, 0); }, true);
   window.addEventListener('contextmenu', e => e.preventDefault());
+  // clicar num botão não o deixa com o foco: senão a barra de espaço o apertaria de novo em vez de ir para o Live
+  window.addEventListener('mousedown', e => { if (e.target.closest && e.target.closest('button')) e.preventDefault(); }, true);
 
   function param(k, v) { if (recebendo) return; atual[k] = +v; mexeu = true; emite({ t: 'p', k, v: +v }); if (!apertado) setTimeout(fim, 0); }
   function escala(largura, altura) {       // a janela tem proporção fixa; o painel é desenhado num tamanho só e ampliado
