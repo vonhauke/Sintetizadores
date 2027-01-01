@@ -5,7 +5,7 @@ Versões VST3 dos sintetizadores deste repositório. O som é refeito em C++ e c
 | Plugin | Origem | Estado |
 |---|---|---|
 | Monza 106 | `106-original/` | abre no Live (Mac); falta o roteiro de teste abaixo |
-| Monza 20 | `ms20/` | à espera do teste no Live |
+| Monza 20 | `ms20/` | testado e aprovado no Live (Mac) |
 
 ## Instalar no Mac (Apple Silicon)
 
