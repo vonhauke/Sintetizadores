@@ -7,7 +7,7 @@ using comum::Def; using comum::Tipo;
 
 // Primeiro os números do timbre, na ordem da struct Tom e de idsDoTom() em plano.mjs; depois os globais.
 static comum::Ficha fichaCZ() {
-  static std::deque<std::string> textos; textos.clear();   // a Ficha guarda só ponteiros
+  static std::deque<std::string> textos;                   // a Ficha guarda só ponteiros, que valem para todas as cópias do plugin
   const auto txt = [](std::string s) { textos.push_back(std::move(s)); return textos.back().c_str(); };
   std::vector<Def> d{
     {"lineSel", "Line Select", Tipo::opcoes, 0, 3, 2, "1|2|1+1'|1+2'"}, {"oct", "Octave", Tipo::inteiro, -1, 1, 0},
@@ -35,7 +35,7 @@ static comum::Ficha fichaCZ() {
   return {"Monza CZ", "MonzaCZ", d, 1890, 760, 20.0};
 }
 
-Processador::Processador() : Base(fichaCZ()) { for (int i = 0; i < cz::NT; i++) tom2[(size_t) i] = juce::roundToInt(ficha.defs[(size_t) i].padrao); }
+Processador::Processador() : Base([]() -> const comum::Ficha& { static const comum::Ficha f = fichaCZ(); return f; }()) { for (int i = 0; i < cz::NT; i++) tom2[(size_t) i] = juce::roundToInt(ficha.defs[(size_t) i].padrao); }
 void Processador::prepareToPlay(double taxa, int) { motor.prepara(taxa); teclas.zera(); }
 
 void Processador::parametro(int i, float v) {

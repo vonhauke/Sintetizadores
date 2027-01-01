@@ -23,7 +23,7 @@ static comum::Ficha ficha8() {
     {"vco1Bend", "VCO-1 Bend", C, 0, 1, 1}, {"vco2Bend", "VCO-2 Bend", C, 0, 1, 1}, {"vcfBend", "VCF Bend", C, 0, 1, 0}, {"vcoMod", "VCO Mod", C, 0, 1, 1}, {"vcfMod", "VCF Mod", C, 0, 1, 0},
     {"bendVco", "Bend VCO Amount", S, 0, 10, 5}, {"bendVcf", "Bend VCF Amount", S, 0, 10, 0}, {"lfoVco", "LFO Mod VCO Amount", S, 0, 10, 0}, {"lfoVcf", "LFO Mod VCF Amount", S, 0, 10, 0}, {"rise", "LFO Mod Rise Time", S, 0, 10, 0},
     {"port", "Portamento", S, 0, 10, 0}, {"portMode", "Portamento Mode", O, 0, 2, 1, "Upper Only|Off|On"}, {"assign", "Assign Mode", O, 0, 3, 0, "Poly 1|Poly 2|Solo|Unison"}};
-  static std::deque<std::string> textos; textos.clear();   // a Ficha guarda só ponteiros
+  static std::deque<std::string> textos;                   // a Ficha guarda só ponteiros, que valem para todas as cópias do plugin
   const auto txt = [](std::string s) { textos.push_back(std::move(s)); return textos.back().c_str(); };
   std::vector<Def> d;
   for (const char* s : {"u", "l"}) for (Def x : SECAO) { x.id = txt(std::string(s) + x.id); x.nome = txt(std::string(*s == 'u' ? "Upper " : "Lower ") + x.nome); d.push_back(x); }
@@ -33,7 +33,7 @@ static comum::Ficha ficha8() {
   return {"Monza 8", "Monza8", d, 2580, 1130, 20.0};
 }
 
-Processador::Processador() : Base(ficha8()) {}
+Processador::Processador() : Base([]() -> const comum::Ficha& { static const comum::Ficha f = ficha8(); return f; }()) {}
 void Processador::prepareToPlay(double taxa, int) { motor.prepara(taxa); teclas.zera(); }
 
 void Processador::parametro(int i, float v) {

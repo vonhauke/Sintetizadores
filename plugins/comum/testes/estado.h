@@ -18,6 +18,9 @@ inline void poe(comum::Base& p, const char* id, float v) { auto* q = p.apvts.get
 inline float le(comum::Base& p, const char* id) { return p.apvts.getRawParameterValue(id)->load(); }
 // salva `a`, carrega em `b` e confere que tudo voltou; depois tenta estados inválidos
 inline void idaEVolta(comum::Base& a, comum::Base& b) {
+  // dois do mesmo plugin no projeto: criar o segundo não pode estragar os textos do primeiro
+  OK(a.ficha.defs.size() == b.ficha.defs.size());
+  for (size_t i = 0; i < a.ficha.defs.size(); i++) { const juce::String id(a.ficha.defs[i].id); OK(id == b.ficha.defs[i].id && a.apvts.getParameter(id) != nullptr && juce::String::fromUTF8(a.ficha.defs[i].nome) == a.apvts.getParameter(id)->getName(200)); }
   OK(a.larguraJanela <= 1300 && a.larguraJanela * a.ficha.altura / a.ficha.largura <= 720 && a.larguraJanela >= a.larguraMin());
   a.larguraJanela = a.larguraMin() + 50;
   juce::MemoryBlock salvo; a.getStateInformation(salvo); b.setStateInformation(salvo.getData(), (int) salvo.getSize());

@@ -8,7 +8,7 @@ namespace { enum { toca = comum::Base::primeiroLivre }; }
 
 // maquina, swing e run; depois um parâmetro por controle de cada peça: v808_bd_start...
 static comum::Ficha fichaDrums() {
-  static std::deque<std::string> textos; textos.clear();   // a Ficha guarda só ponteiros
+  static std::deque<std::string> textos;                   // a Ficha guarda só ponteiros, que valem para todas as cópias do plugin
   const auto txt = [](std::string s) { textos.push_back(std::move(s)); return textos.back().c_str(); };
   std::vector<Def> d{{"maquina", "Machine", Tipo::opcoes, 0, 3, 0, "808|909|606|707"}, {"swing", "Swing", Tipo::inteiro, 0, 50, 0}, {"run", "Sequencer Run", Tipo::chave, 0, 1, 1}};
   for (auto& m : bt::MAQUINAS) for (int i = 0; i < m.n; i++) for (int k = 0; k < m.s[(size_t) i].n; k++) {
@@ -18,7 +18,7 @@ static comum::Ficha fichaDrums() {
   return {"Monza Drums", "MonzaDrums", d, 1320, 900, 3.0};
 }
 
-Processador::Processador() : Base(fichaDrums()) {
+Processador::Processador() : Base([]() -> const comum::Ficha& { static const comum::Ficha f = fichaDrums(); return f; }()) {
   for (size_t m = 0; m < bt::NM; m++) for (int i = 0; i < bt::MAQUINAS[m].n; i++) for (int k = 0; k < bt::MAQUINAS[m].s[(size_t) i].n; k++) onde.push_back({(uint8_t) m, (uint8_t) i, (uint8_t) bt::MAQUINAS[m].s[(size_t) i].p[(size_t) k].c});
   leEstado({});
 }

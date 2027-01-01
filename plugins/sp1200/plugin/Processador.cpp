@@ -9,7 +9,7 @@ using comum::Def; using comum::Tipo;
 namespace { constexpr int AC[9] = {24, 16, 12, 8, 6, 4, 3, 2, 1}, METRO[9] = {0, 24, 16, 12, 8, 6, 4, 3, 2}; enum { toca = comum::Base::primeiroLivre, repete, naoRepete, apaga, naoApaga, rec, cala, solta }; }
 
 static comum::Ficha ficha1200() {
-  static std::deque<std::string> textos; textos.clear();   // a Ficha guarda só ponteiros
+  static std::deque<std::string> textos;                   // a Ficha guarda só ponteiros, que valem para todas as cópias do plugin
   const auto txt = [](std::string s) { textos.push_back(std::move(s)); return textos.back().c_str(); };
   std::vector<Def> d;
   // o kit de exemplo, gerado por fórmulas na página: val, modo e canal dos 9 primeiros sons
@@ -25,7 +25,7 @@ static comum::Ficha ficha1200() {
   return {"Monza 1200", "Monza1200", d, 1200, 1058, 3.0};
 }
 
-Processador::Processador() : Base(ficha1200()) { leMemorias({}); leEstado({}); }
+Processador::Processador() : Base([]() -> const comum::Ficha& { static const comum::Ficha f = ficha1200(); return f; }()) { leMemorias({}); leEstado({}); }
 void Processador::prepareToPlay(double taxa, int) { motor.prepara(taxa); }
 
 void Processador::parametro(int i, float v) {

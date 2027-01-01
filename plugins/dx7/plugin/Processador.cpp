@@ -7,7 +7,7 @@ using comum::Def; using comum::Tipo;
 
 // Primeiro os números da voz, na ordem da struct Patch e de idsDaVoz() em plano.mjs; depois os globais.
 static comum::Ficha ficha7() {
-  static std::deque<std::string> textos; textos.clear();   // a Ficha guarda só ponteiros
+  static std::deque<std::string> textos;                   // a Ficha guarda só ponteiros, que valem para todas as cópias do plugin
   const auto txt = [](std::string s) { textos.push_back(std::move(s)); return textos.back().c_str(); };
   const auto lista = [&](int n, auto f) { std::string s; for (int i = 0; i < n; i++) s += (i ? "|" : "") + f(i); return txt(s); };
   const auto nota = [](int n) { static const char* const N[] = {"C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"}; return N[n % 12] + std::to_string(n / 12 - 2); };
@@ -44,7 +44,7 @@ static comum::Ficha ficha7() {
   return {"Monza 7", "Monza7", d, 2165, 950, 20.0};
 }
 
-Processador::Processador() : Base(ficha7()) {}
+Processador::Processador() : Base([]() -> const comum::Ficha& { static const comum::Ficha f = ficha7(); return f; }()) {}
 void Processador::prepareToPlay(double taxa, int) { motor.prepara(taxa); teclas.zera(); }
 
 void Processador::parametro(int i, float v) {
