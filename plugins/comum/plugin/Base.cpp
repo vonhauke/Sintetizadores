@@ -9,7 +9,7 @@ namespace comum {
 static juce::AudioProcessorValueTreeState::ParameterLayout leiaute(const std::vector<Def>& defs) {
   juce::AudioProcessorValueTreeState::ParameterLayout l;
   for (auto& d : defs) {
-    const juce::ParameterID id{d.id, 1}; const juce::String nome(d.nome);
+    const juce::ParameterID id{d.id, 1}; const juce::String nome(juce::String::fromUTF8(d.nome));
     switch (d.tipo) {
       case Tipo::inteiro: l.add(std::make_unique<juce::AudioParameterInt>(id, nome, (int) d.min, (int) d.max, (int) d.padrao)); break;
       case Tipo::dezena: case Tipo::centesima: case Tipo::livre: {

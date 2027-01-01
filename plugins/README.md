@@ -10,6 +10,11 @@ Versões VST3 dos sintetizadores deste repositório. O som é refeito em C++ e c
 | Monza CZ | `cz101/` | pronto; falta testar no Live |
 | Monza 8 | `jupiter8/` | pronto; falta testar no Live |
 | Monza 7 | `dx7/` | pronto; falta testar no Live |
+| Monza 1200 | `sp1200/` | pronto; falta testar no Live |
+| Monza 303 | `303/` | pronto; falta testar no Live |
+| Monza 101 | `sh101/` | pronto; falta testar no Live |
+| Monza D | `minimoog/` | pronto; falta testar no Live |
+| Monza Drums (808, 909, 606 e 707) | `bateria/` | pronto; falta testar no Live |
 
 ## Instalar no Mac (Apple Silicon)
 
@@ -19,8 +24,8 @@ Versões VST3 dos sintetizadores deste repositório. O som é refeito em C++ e c
 4. Rode no Terminal, uma linha de cada vez:
 
    ```
-   for p in "106" "20" "2600" "CZ" "8" "7"; do sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
-   for p in "106" "20" "2600" "CZ" "8" "7"; do sudo codesign --force --deep -s - "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
+   for p in "106" "20" "2600" "CZ" "8" "7" "1200" "303" "101" "D" "Drums"; do sudo xattr -dr com.apple.quarantine "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
+   for p in "106" "20" "2600" "CZ" "8" "7" "1200" "303" "101" "D" "Drums"; do sudo codesign --force --deep -s - "/Library/Audio/Plug-Ins/VST3/Monza $p.vst3"; done
    ```
 
    Os plugins não têm assinatura da Apple. Sem essas linhas o macOS os bloqueia, a cada versão baixada.
@@ -33,7 +38,7 @@ Baixe `monza-sintetizadores-windows`, descompacte e copie as pastas `.vst3` para
 ## O que muda em relação à página
 
 - Todos os controles do painel são automatizáveis, e o Live salva tudo no projeto: controles, memórias, cabos e o tamanho da janela.
-- Não há sequenciador, por decisão do usuário: no Live as notas vêm dos clipes. O mesmo vale para os próximos sintetizadores; as baterias têm sequenciador, preso ao Play e ao andamento do Live.
+- Não há sequenciador, por decisão do usuário: no Live as notas vêm dos clipes. O Monza 1200 e o Monza Drums têm sequenciador, preso ao Play e ao andamento do Live.
 - O teclado do computador não toca notas, para não disputar com os atalhos do Live.
 - Monza 106: KEY TRANSPOSE vale só para o teclado da tela.
 - Monza 106: o pânico corta a nota. Na página, com o VCA em ENV, ela continua soando.
@@ -41,6 +46,11 @@ Baixe `monza-sintetizadores-windows`, descompacte e copie as pastas `.vst3` para
 - Monza CZ: o canal MIDI e o program change da tela MIDI são só visuais. O segundo timbre do TONE MIX fica no projeto, mas não é automatizável.
 - Monza 8: o arpejador fica, porque é do aparelho. Em EXT ele segue o Play e o andamento do Live, um passo por semicolcheia. Trocar o ASSIGN MODE com notas presas as solta, e soltar o HOLD tira do arpejador as teclas que não estão apertadas.
 - Monza 7: o Hold do painel e o pedal de sustain (CC 64) se somam. Trocar POLY/MONO corta as notas presas. MIDI CHANNEL é só visual, e o program change não troca de voz. No COMPARE, o Live vê os controles da voz guardada enquanto ela toca.
+- Monza 1200: Run/Stop liga ou desliga o sequenciador, que toca com o Play do Live. As notas MIDI 36 a 67 tocam os sons A1 a D8. As amostras vão dentro do projeto. Gravar com Record só funciona com a janela aberta.
+- Monza 303: notas ligadas deslizam (slide) e velocidade 110 ou mais dá acento.
+- Monza 101: com o Live tocando, o arpejador anda em semicolcheias do Live; parado, no último andamento.
+- Monza Drums: **Passos ligados** faz a batida tocar com o Play do Live. As peças também tocam por MIDI, no mapa General MIDI: 36 bumbo, 38 caixa, 37 rimshot, 39 clap, 42 e 46 hats, 45, 47 e 50 tons, 49 crash, 51 ride (ou prato), 54 tamborim, 56 cowbell; na 707, 35 é o bumbo 2 e 40 a caixa 2. Velocidade 100 é o volume da página. MIDI e passos tocam ao mesmo tempo: para usar só clipes, desligue os passos. Mute e solo valem para os dois.
+- Monza 303, 101, D e Drums: na página o som vem de peças prontas do navegador, e aqui elas foram refeitas em `comum/Nos.h`. O resultado é muito próximo, mas não idêntico amostra a amostra, e responde uns 9 ms antes que o da página. A comparação usa o som gravado da página (`testes/referencia.json`); se a página mudar, rode `testes/referencia.cjs`, que precisa do Playwright.
 
 ## Teste no Live: Monza 106
 
