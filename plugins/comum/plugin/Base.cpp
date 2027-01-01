@@ -12,9 +12,9 @@ static juce::AudioProcessorValueTreeState::ParameterLayout leiaute(const std::ve
     const juce::ParameterID id{d.id, 1}; const juce::String nome(d.nome);
     switch (d.tipo) {
       case Tipo::inteiro: l.add(std::make_unique<juce::AudioParameterInt>(id, nome, (int) d.min, (int) d.max, (int) d.padrao)); break;
-      case Tipo::dezena: case Tipo::centesima: {
-        const int casas = d.tipo == Tipo::dezena ? 1 : 2;
-        l.add(std::make_unique<juce::AudioParameterFloat>(id, nome, juce::NormalisableRange<float>(d.min, d.max, casas == 1 ? 0.1f : 0.01f), d.padrao,
+      case Tipo::dezena: case Tipo::centesima: case Tipo::livre: {
+        const int casas = d.tipo == Tipo::dezena ? 1 : d.tipo == Tipo::centesima ? 2 : 3; const float passo = casas == 1 ? 0.1f : casas == 2 ? 0.01f : 0.0f;
+        l.add(std::make_unique<juce::AudioParameterFloat>(id, nome, juce::NormalisableRange<float>(d.min, d.max, passo), d.padrao,
           juce::AudioParameterFloatAttributes().withStringFromValueFunction([casas](float v, int) { return juce::String(v, casas); }))); break;
       }
       case Tipo::opcoes: l.add(std::make_unique<juce::AudioParameterChoice>(id, nome, juce::StringArray::fromTokens(juce::String::fromUTF8(d.opcoes), "|", ""), (int) d.padrao)); break;
@@ -26,7 +26,7 @@ static juce::AudioProcessorValueTreeState::ParameterLayout leiaute(const std::ve
 
 Base::Base(const Ficha& f)
     : AudioProcessor(BusesProperties().withOutput("Output", juce::AudioChannelSet::stereo(), true)),
-      ficha(f), apvts(*this, nullptr, f.etiqueta, leiaute(f.defs)), larguraJanela(juce::roundToInt(f.largura * 0.7)) {
+      ficha(f), apvts(*this, nullptr, f.etiqueta, leiaute(f.defs)), larguraJanela(juce::roundToInt(f.largura * juce::jmin(0.7, 720.0 / f.altura))) {
   for (auto& d : ficha.defs) crus.push_back(apvts.getRawParameterValue(d.id));
   aplicados.assign(crus.size(), std::numeric_limits<float>::quiet_NaN());
 }

@@ -8,8 +8,8 @@
 
 namespace comum {
 
-// dezena e centesima são contínuos com esse passo; opcoes usa os nomes separados por "|"
-enum class Tipo { inteiro, dezena, centesima, opcoes, chave };
+// dezena e centesima são contínuos com esse passo, e livre não tem passo; opcoes usa os nomes separados por "|"
+enum class Tipo { inteiro, dezena, centesima, livre, opcoes, chave };
 // O id é o nome que a página usa. Mudar um id ou a ordem das opções quebra projetos salvos.
 struct Def { const char* id; const char* nome; Tipo tipo; float min, max, padrao; const char* opcoes = ""; };
 

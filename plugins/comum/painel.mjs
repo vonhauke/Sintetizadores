@@ -24,9 +24,11 @@ ${css}</style>
 <script src="ponte.js"></script>
 </head>`);
   };
+  /* a janela pequena só encolhe o desenho: as regras para telas estreitas da página não valem aqui */
   /* só ASCII, para os acentos não dependerem da codificação que cada navegador embutido assume */
   const fecha = () => {
     if (/seq-|pintaSeq|selPasso|seqTocando|st\.seq/.test(h)) throw new Error('gera-painel: sobrou código do sequenciador');
+    h = h.replace(/@media \(max-width:\d+px\)/g, '@media (max-width:1px)');
     return h.split(/(<script[\s\S]*?<\/script>)/).map((x, i) => i % 2
       ? x.replace(/[^\x00-\x7f]/g, c => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'))
       : x.replace(/[^\x00-\x7f]/gu, c => `&#${c.codePointAt(0)};`)).join('');

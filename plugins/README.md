@@ -6,6 +6,7 @@ Versões VST3 dos sintetizadores deste repositório. O som é refeito em C++ e c
 |---|---|---|
 | Monza 106 | `106-original/` | abre no Live (Mac); falta o roteiro de teste abaixo |
 | Monza 20 | `ms20/` | testado e aprovado no Live (Mac) |
+| Monza 2600 | `arp2600/` | pronto; falta testar no Live |
 
 ## Instalar no Mac (Apple Silicon)
 

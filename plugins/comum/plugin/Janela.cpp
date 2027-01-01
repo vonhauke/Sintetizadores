@@ -108,8 +108,8 @@ void Janela::timerCallback() {
   if (versao != proc.versaoEstado) { mandaTudo(); return; }
   auto* ps = new juce::DynamicObject(); const juce::var guarda(ps); bool mudou = false;
   for (int i = 0; i < nomes.size(); i++) {
-    const float v = proc.valor(i);
-    if (std::abs(v - enviados[(size_t) i]) > 1e-3f) { enviados[(size_t) i] = v; ps->setProperty(nomes[i], v); mudou = true; }
+    const float v = proc.valor(i); const auto& d = proc.ficha.defs[(size_t) i];
+    if (std::abs(v - enviados[(size_t) i]) > (d.tipo == Tipo::livre ? 1e-5f * (d.max - d.min) : 1e-3f)) { enviados[(size_t) i] = v; ps->setProperty(nomes[i], v); mudou = true; }
   }
   if (mudou) { auto* o = new juce::DynamicObject(); o->setProperty("t", "params"); o->setProperty("p", guarda); manda(o); }
 
