@@ -81,6 +81,6 @@ Cada pasta traz `motor/`, `plugin/Processador.*`, `testes/` e `gera-painel.mjs`.
 
 ## Compilar
 
-C++17, CMake, Node e JUCE 8.0.4 (baixado sozinho). Os comandos exatos estão em `.github/workflows/plugins.yml`. No Linux: `cmake -S plugins -B b && cmake --build b && ctest --test-dir b`. A conversa entre painel e plugin é conferida com `node plugins/<pasta>/testes/painel.cjs b/<pasta>/painel`, para cada plugin (precisa do Playwright).
+C++17, CMake, Node e JUCE 8.0.5 (baixado sozinho). Os comandos exatos estão em `.github/workflows/plugins.yml`. No Linux: `cmake -S plugins -B b && cmake --build b && ctest --test-dir b`. A conversa entre painel e plugin é conferida com `node plugins/<pasta>/testes/painel.cjs b/<pasta>/painel`, para cada plugin (precisa do Playwright).
 
 Licença: AGPLv3 (`LICENSE`), exigida pelo uso gratuito do JUCE.
